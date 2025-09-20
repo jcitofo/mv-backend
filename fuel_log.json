@@ -1,0 +1,12 @@
+[
+    {
+        "date": "2025-04-12",
+        "quantity": 5000,
+        "fuel_type": "MDO"
+    },
+    {
+        "date": "2025-04-13",
+        "quantity": 2000,
+        "fuel_type": "MDO"
+    }
+]

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>MV SIGYN – Saisie carburant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light p-3">
+
+    <div class="container">
+        <h2 class="text-center my-4">⛴️ MV SIGYN – Saisie Ressources</h2>
+
+        <!-- Formulaire carburant -->
+        <form id="fuelForm" class="card p-3 shadow-sm mb-4">
+            <h5 class="mb-3">⛽ Carburant</h5>
+            <div class="mb-3">
+                <label for="date" class="form-label">Date</label>
+                <input type="date" class="form-control" id="date" required>
+            </div>
+            <div class="mb-3">
+                <label for="quantity" class="form-label">Quantité (L)</label>
+                <input type="number" class="form-control" id="quantity" required>
+            </div>
+            <div class="mb-3">
+                <label for="fuelType" class="form-label">Type</label>
+                <select class="form-select" id="fuelType" required>
+                    <option value="">-- Sélectionner --</option>
+                    <option value="GO">Gasoil</option>
+                    <option value="MDO">Marine Diesel Oil</option>
+                    <option value="IFO">IFO</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+        </form>
+
+        <!-- Formulaire huile moteur -->
+        <form id="oilForm" class="card p-3 shadow-sm mb-4">
+            <h5 class="mb-3">🛢️ Huile Moteur</h5>
+            <div class="mb-3">
+                <label for="oilDate" class="form-label">Date</label>
+                <input type="date" class="form-control" id="oilDate" required>
+            </div>
+            <div class="mb-3">
+                <label for="oilQuantity" class="form-label">Quantité (L)</label>
+                <input type="number" class="form-control" id="oilQuantity" required>
+            </div>
+            <div class="mb-3">
+                <label for="oilType" class="form-label">Type</label>
+                <select class="form-select" id="oilType" required>
+                    <option value="">-- Sélectionner --</option>
+                    <option value="15W40">15W40</option>
+                    <option value="SAE30">SAE30</option>
+                    <option value="Autre">Autre</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary w-100">Enregistrer Huile</button>
+        </form>
+
+        <!-- Formulaire nourriture -->
+        <form id="foodForm" class="card p-3 shadow-sm mb-4">
+            <h5 class="mb-3">🍽️ Nourriture</h5>
+            <div class="mb-3">
+                <label for="foodDate" class="form-label">Date</label>
+                <input type="date" class="form-control" id="foodDate" required>
+            </div>
+            <div class="mb-3">
+                <label for="foodQuantity" class="form-label">Quantité (jours)</label>
+                <input type="number" class="form-control" id="foodQuantity" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Enregistrer Nourriture</button>
+        </form>
+
+        <!-- Formulaire eau douce -->
+        <form id="waterForm" class="card p-3 shadow-sm mb-4">
+            <h5 class="mb-3">🚿 Eau Douce</h5>
+            <div class="mb-3">
+                <label for="waterDate" class="form-label">Date</label>
+                <input type="date" class="form-control" id="waterDate" required>
+            </div>
+            <div class="mb-3">
+                <label for="waterQuantity" class="form-label">Quantité (jours)</label>
+                <input type="number" class="form-control" id="waterQuantity" required>
+            </div>
+            <button type="submit" class="btn btn-dark w-100">Enregistrer Eau</button>
+        </form>
+
+        <!-- Historiques -->
+        <div class="mt-5">
+            <h4>📜 Historique Carburant</h4>
+            <ul id="history" class="list-group"></ul>
+
+            <h4 class="mt-4">📘 Historique Huile Moteur</h4>
+            <ul id="oilHistory" class="list-group"></ul>
+
+            <h4 class="mt-4">🥫 Historique Nourriture</h4>
+            <ul id="foodHistory" class="list-group"></ul>
+
+            <h4 class="mt-4">🚰 Historique Eau Douce</h4>
+            <ul id="waterHistory" class="list-group"></ul>
+        </div>
+    </div>
+
+    <!-- Script JS -->
+    <script>
+        // === CARBURANT ===
+        const form = document.getElementById('fuelForm');
+        const history = document.getElementById('history');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                date: document.getElementById('date').value,
+                quantity: parseFloat(document.getElementById('quantity').value),
+                fuel_type: document.getElementById('fuelType').value
+            };
+            const res = await fetch('/fuel-entry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                alert('✅ Carburant enregistré !');
+                form.reset();
+                loadHistory();
+            } else {
+                alert('❌ Erreur enregistrement carburant');
+            }
+        });
+
+        async function loadHistory() {
+            const res = await fetch('/fuel-entry');
+            const data = await res.json();
+            history.innerHTML = '';
+            data.entries.reverse().forEach(entry => {
+                const item = document.createElement('li');
+                item.className = 'list-group-item';
+                item.innerText = `${entry.date} – ${entry.quantity} L (${entry.fuel_type})`;
+                history.appendChild(item);
+            });
+        }
+
+        // === HUILE MOTEUR ===
+        const oilForm = document.getElementById('oilForm');
+        const oilHistory = document.getElementById('oilHistory');
+
+        oilForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                date: document.getElementById('oilDate').value,
+                quantity: parseFloat(document.getElementById('oilQuantity').value),
+                oil_type: document.getElementById('oilType').value
+            };
+            const res = await fetch('/oil-entry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                alert('✅ Huile enregistrée !');
+                oilForm.reset();
+                loadOilHistory();
+            } else {
+                alert('❌ Erreur enregistrement huile');
+            }
+        });
+
+        async function loadOilHistory() {
+            const res = await fetch('/oil-entry');
+            const data = await res.json();
+            oilHistory.innerHTML = '';
+            data.entries.reverse().forEach(entry => {
+                const item = document.createElement('li');
+                item.className = 'list-group-item';
+                item.innerText = `${entry.date} – ${entry.quantity} L (${entry.oil_type})`;
+                oilHistory.appendChild(item);
+            });
+        }
+
+        // === NOURRITURE ===
+        const foodForm = document.getElementById('foodForm');
+        const foodHistory = document.getElementById('foodHistory');
+
+        foodForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                date: document.getElementById('foodDate').value,
+                quantity: parseFloat(document.getElementById('foodQuantity').value)
+            };
+            const res = await fetch('/food-entry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                alert('✅ Nourriture enregistrée !');
+                foodForm.reset();
+                loadFoodHistory();
+            } else {
+                alert('❌ Erreur enregistrement nourriture');
+            }
+        });
+
+        async function loadFoodHistory() {
+            const res = await fetch('/food-entry');
+            const data = await res.json();
+            foodHistory.innerHTML = '';
+            data.entries.reverse().forEach(entry => {
+                const item = document.createElement('li');
+                item.className = 'list-group-item';
+                item.innerText = `${entry.date} – ${entry.quantity} jour(s)`;
+                foodHistory.appendChild(item);
+            });
+        }
+
+        // === EAU DOUCE ===
+        const waterForm = document.getElementById('waterForm');
+        const waterHistory = document.getElementById('waterHistory');
+
+        waterForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                date: document.getElementById('waterDate').value,
+                quantity: parseFloat(document.getElementById('waterQuantity').value)
+            };
+            const res = await fetch('/water-entry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                alert('✅ Eau douce enregistrée !');
+                waterForm.reset();
+                loadWaterHistory();
+            } else {
+                alert('❌ Erreur enregistrement eau douce');
+            }
+        });
+
+        async function loadWaterHistory() {
+            const res = await fetch('/water-entry');
+            const data = await res.json();
+            waterHistory.innerHTML = '';
+            data.entries.reverse().forEach(entry => {
+                const item = document.createElement('li');
+                item.className = 'list-group-item';
+                item.innerText = `${entry.date} – ${entry.quantity} jour(s)`;
+                waterHistory.appendChild(item);
+            });
+        }
+
+        // Lancer tous les historiques au chargement
+        loadHistory();
+        loadOilHistory();
+        loadFoodHistory();
+        loadWaterHistory();
+    </script>
+</body>
+</html>

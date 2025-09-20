@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MV SIGYN – État des Ressources</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .gauge-card { border-radius: 1rem; box-shadow: 0 0 10px rgba(0,0,0,0.05); }
+        .gauge-label { font-weight: 600; }
+        canvas { max-width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h2 class="text-center mb-4">⚙️ État des Ressources – MV SIGYN</h2>
+
+        <div class="row g-4">
+            <!-- GO (Carburant) -->
+            <div class="col-md-6">
+                <div class="card p-3 gauge-card">
+                    <h5 class="text-center">Gasoil</h5>
+                    <canvas id="gaugeGO"></canvas>
+                    <button class="btn btn-outline-danger mt-2 w-100" onclick="resetResource('fuel')">🔄 Réinitialiser GO</button>
+                </div>
+            </div>
+
+            <!-- Huile Moteur -->
+            <div class="col-md-6">
+                <div class="card p-3 gauge-card">
+                    <h5 class="text-center">Huile Moteur</h5>
+                    <canvas id="gaugeOil"></canvas>
+                    <button class="btn btn-outline-danger mt-2 w-100" onclick="resetResource('oil')">🔄 Réinitialiser Huile</button>
+                </div>
+            </div>
+
+            <!-- Nourriture -->
+            <div class="col-md-6">
+                <div class="card p-3 gauge-card">
+                    <h5 class="text-center">Nourriture restante (jours)</h5>
+                    <canvas id="gaugeFood"></canvas>
+                    <button class="btn btn-outline-danger mt-2 w-100" onclick="resetResource('food')">🔄 Réinitialiser Nourriture</button>
+                </div>
+            </div>
+
+            <!-- Eau Douce -->
+            <div class="col-md-6">
+                <div class="card p-3 gauge-card">
+                    <h5 class="text-center">Eau Douce restante (jours)</h5>
+                    <canvas id="gaugeWater"></canvas>
+                    <button class="btn btn-outline-danger mt-2 w-100" onclick="resetResource('water')">🔄 Réinitialiser Eau Douce</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compteurs -->
+        <div class="mt-5">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card p-3 gauge-card text-center">
+                        <h5>⏱️ Compteur Moteur</h5>
+                        <div id="motorHours" class="fs-3 text-primary">-- h</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3 gauge-card text-center">
+                        <h5>📆 Compteur Journalier</h5>
+                        <div id="dayCounter" class="fs-3 text-success">-- jours</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const createGauge = (ctx, value, label, color) => {
+            return new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [label, 'Vide'],
+                    datasets: [{
+                        data: [value, 100 - value],
+                        backgroundColor: [color, '#e9ecef'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    circumference: 180,
+                    rotation: -90,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false },
+                        title: {
+                            display: true,
+                            text: value + '%',
+                            font: { size: 18 }
+                        }
+                    }
+                }
+            });
+        };
+
+        // Valeurs de test - À remplacer par fetch JSON
+        createGauge(document.getElementById('gaugeGO'), 68, 'GO', '#0d6efd');
+        createGauge(document.getElementById('gaugeOil'), 45, 'Huile', '#6f42c1');
+        createGauge(document.getElementById('gaugeFood'), 80, 'Nourriture', '#198754');
+        createGauge(document.getElementById('gaugeWater'), 62, 'Eau', '#20c997');
+
+        document.getElementById('motorHours').innerText = '134 h';
+        document.getElementById('dayCounter').innerText = '12 jours';
+
+        function resetResource(type) {
+            const url = `/${type}-reset`;
+            if (confirm(`Confirmer la réinitialisation de ${type.toUpperCase()} ?`)) {
+                fetch(url, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => alert(data.message))
+                    .catch(err => alert('Erreur lors de la réinitialisation.'));
+            }
+        }
+    </script>
+</body>
+</html>
